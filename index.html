@@ -20,6 +20,7 @@ p{font-size:19px;line-height:1.7;margin:8px 0}
 <div class="box">
   <h1>✉️ برنامج اسأل أستاذك</h1>
   <p>اللغة العربية – الصف الخامس</p>
+  <p id="tst" style="display:none;background:#c62828;color:#fff;border-radius:12px;padding:6px 10px;font-weight:900">🧪 رابط التجربة – ما تفعله هنا لا يؤثر على الطلاب</p>
   <div class="sp" id="sp"></div>
   <p id="msg">جارٍ فتح البرنامج…</p>
   <button class="btn" id="again" type="button">🔄 حاول مرة أخرى</button>
@@ -28,14 +29,30 @@ p{font-size:19px;line-height:1.7;margin:8px 0}
 <script>
 /* البوابة: تفتح برنامج «اسأل أستاذك» نفسه من أي جهاز، وتكلّم البرنامج في Apps Script بلا حساب Google */
 var API = 'https://script.google.com/macros/s/AKfycbwyUuXIhuz36ubsxap89kLOg53mfV0tcV07xuG1Kdc0aVzIYBruJkm11AkeslJkukzS/exec';
+/* 🧪 رابط التجربة للأستاذ: الرابط نفسه وفي آخره ?test — يعمل على نسخة تجربة منفصلة، فلا يتأثر أي طالب */
+var TEST = /[?&]test\b/i.test(location.search) || /^#test\b/i.test(location.hash);
 
 /* يُكتب داخل صفحة البرنامج: بديل google.script.run يرسل الطلب إلى البرنامج نفسه */
-function GW_SHIM(API) {
+function GW_SHIM(API, TEST) {
+  /* في التجربة: ما يحفظه البرنامج في الجهاز يُحفظ منفصلًا عن الرابط الحقيقي */
+  function box(S) {
+    var P = 'tst_';
+    return {
+      getItem: function (k) { return S.getItem(P + k); },
+      setItem: function (k, v) { S.setItem(P + k, v); },
+      removeItem: function (k) { S.removeItem(P + k); },
+      clear: function () { for (var i = S.length - 1; i >= 0; i--) { var k = S.key(i); if (k && k.indexOf(P) === 0) S.removeItem(k); } }
+    };
+  }
+  if (TEST) {
+    try { window.GW_LS = box(window.localStorage); } catch (e) { window.GW_LS = box({ getItem: function () { return null; }, setItem: function () {}, removeItem: function () {}, length: 0, key: function () { return null; } }); }
+    try { window.GW_SS = box(window.sessionStorage); } catch (e) { window.GW_SS = window.GW_LS; }
+  }
   function post(fn, args, tries) {
     return fetch(API, {
       method: 'POST', credentials: 'omit', redirect: 'follow', cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: fn, args: args })
+      body: JSON.stringify(TEST ? { fn: fn, args: args, t: 1 } : { fn: fn, args: args })
     }).then(function (r) {
       if (!r.ok) throw new Error('NET_' + r.status);
       return r.json();
@@ -82,7 +99,8 @@ function GW_SHIM(API) {
   window.GW_POST = post;
 }
 
-GW_SHIM(API);
+GW_SHIM(API, TEST);
+if (TEST) { document.getElementById('tst').style.display = 'block'; document.title = '🧪 تجربة – ' + document.title; }
 
 function show(t, err) {
   document.getElementById('msg').textContent = t;
@@ -94,10 +112,16 @@ function open_() {
   window.GW_POST('gwPage', [], 2).then(function (d) {
     if (!d || !d.ok || !d.r || !d.r.html) throw new Error(d && d.e || 'EMPTY');
     var html = String(d.r.html);
-    var head = '<script>(' + GW_SHIM.toString() + ')(' + JSON.stringify(API) + ');<\/script>';
+    var head = '<script>(' + GW_SHIM.toString() + ')(' + JSON.stringify(API) + ',' + (TEST ? 'true' : 'false') + ');<\/script>';
+    if (TEST) {
+      html = html.replace(/\blocalStorage\b/g, 'GW_LS').replace(/\bsessionStorage\b/g, 'GW_SS')
+        .replace(/<title>/i, '<title>🧪 تجربة – ');
+      var bar = '<div style="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;background:#c62828;color:#fff;text-align:center;font:900 15px Tahoma,sans-serif;padding:7px 6px;opacity:.93">🧪 رابط التجربة – ما تفعله هنا لا يؤثر على الطلاب</div>';
+      html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, bar + '</body>') : html + bar;
+    }
     var top = html.slice(0, 3000);
     if (!/name=["']?viewport/i.test(top)) head = '<meta name="viewport" content="width=device-width, initial-scale=1">' + head;
-    if (!/<title>/i.test(top)) head = '<title>' + String(d.r.title || 'برنامج اسأل أستاذك').replace(/[<>&]/g, '') + '</title>' + head;
+    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + String(d.r.title || 'برنامج اسأل أستاذك').replace(/[<>&]/g, '') + '</title>' + head;
     var at = html.indexOf('<script>');
     html = at >= 0 ? html.slice(0, at) + head + html.slice(at) : head + html;
     document.open();

@@ -121,7 +121,7 @@ function open_() {
     }
     var top = html.slice(0, 3000);
     if (!/name=["']?viewport/i.test(top)) head = '<meta name="viewport" content="width=device-width, initial-scale=1">' + head;
-    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + String(d.r.title || 'المساعد الآلي').replace(/[<>&]/g, '') + '</title>' + head;
+    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + 'المساعد الآلي – الصف الخامس</title>' + head;
     var at = html.indexOf('<script>');
     html = at >= 0 ? html.slice(0, at) + head + html.slice(at) : head + html;
     document.open();

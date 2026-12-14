@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f5132">
-<title>برنامج اسأل أستاذك – الصف الخامس</title>
+<title>المساعد الآلي – الصف الخامس</title>
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Tajawal,Tahoma,sans-serif;background:linear-gradient(160deg,#0f5132,#14653f 45%,#0b3d26);color:#fffdf6;text-align:center}
 .box{padding:24px;max-width:420px}
@@ -18,7 +18,7 @@ p{font-size:19px;line-height:1.7;margin:8px 0}
 </head>
 <body>
 <div class="box">
-  <h1>✉️ برنامج اسأل أستاذك</h1>
+  <h1>🤖 المساعد الآلي</h1>
   <p>اللغة العربية – الصف الخامس</p>
   <p id="tst" style="display:none;background:#c62828;color:#fff;border-radius:12px;padding:6px 10px;font-weight:900">🧪 رابط التجربة – ما تفعله هنا لا يؤثر على الطلاب</p>
   <div class="sp" id="sp"></div>
@@ -27,7 +27,7 @@ p{font-size:19px;line-height:1.7;margin:8px 0}
   <div class="cr">✦ إعداد الأستاذ حميد الهنائي ✦</div>
 </div>
 <script>
-/* البوابة: تفتح برنامج «اسأل أستاذك» نفسه من أي جهاز، وتكلّم البرنامج في Apps Script بلا حساب Google */
+/* البوابة: تفتح برنامج «المساعد الآلي» نفسه من أي جهاز، وتكلّم البرنامج في Apps Script بلا حساب Google */
 var API = 'https://script.google.com/macros/s/AKfycbwyUuXIhuz36ubsxap89kLOg53mfV0tcV07xuG1Kdc0aVzIYBruJkm11AkeslJkukzS/exec';
 /* 🧪 رابط التجربة للأستاذ: الرابط نفسه وفي آخره ?test — يعمل على نسخة تجربة منفصلة، فلا يتأثر أي طالب */
 var TEST = /[?&]test\b/i.test(location.search) || /^#test\b/i.test(location.hash);
@@ -121,7 +121,7 @@ function open_() {
     }
     var top = html.slice(0, 3000);
     if (!/name=["']?viewport/i.test(top)) head = '<meta name="viewport" content="width=device-width, initial-scale=1">' + head;
-    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + String(d.r.title || 'برنامج اسأل أستاذك').replace(/[<>&]/g, '') + '</title>' + head;
+    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + String(d.r.title || 'المساعد الآلي').replace(/[<>&]/g, '') + '</title>' + head;
     var at = html.indexOf('<script>');
     html = at >= 0 ? html.slice(0, at) + head + html.slice(at) : head + html;
     document.open();

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5132">
+<title>برنامج اسأل أستاذك – الصف الخامس</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Tajawal,Tahoma,sans-serif;background:linear-gradient(160deg,#0f5132,#14653f 45%,#0b3d26);color:#fffdf6;text-align:center}
+.box{padding:24px;max-width:420px}
+h1{font-size:28px;margin:0 0 6px;color:#f5d76e}
+p{font-size:19px;line-height:1.7;margin:8px 0}
+.sp{width:56px;height:56px;margin:22px auto;border:6px solid rgba(245,215,110,.25);border-top-color:#f5d76e;border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.btn{display:none;margin:18px auto 0;padding:14px 26px;border:0;border-radius:14px;font:inherit;font-size:21px;font-weight:900;background:linear-gradient(90deg,#c9a227,#f5d76e);color:#3b2c00;box-shadow:0 4px 0 #8a6d12;cursor:pointer}
+.cr{margin-top:26px;font-weight:900;color:#f5d76e;font-size:16px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>✉️ برنامج اسأل أستاذك</h1>
+  <p>اللغة العربية – الصف الخامس</p>
+  <div class="sp" id="sp"></div>
+  <p id="msg">جارٍ فتح البرنامج…</p>
+  <button class="btn" id="again" type="button">🔄 حاول مرة أخرى</button>
+  <div class="cr">✦ إعداد الأستاذ حميد الهنائي ✦</div>
+</div>
+<script>
+/* البوابة: تفتح برنامج «اسأل أستاذك» نفسه من أي جهاز، وتكلّم البرنامج في Apps Script بلا حساب Google */
+var API = 'https://script.google.com/macros/s/AKfycbwyUuXIhuz36ubsxap89kLOg53mfV0tcV07xuG1Kdc0aVzIYBruJkm11AkeslJkukzS/exec';
+
+/* يُكتب داخل صفحة البرنامج: بديل google.script.run يرسل الطلب إلى البرنامج نفسه */
+function GW_SHIM(API) {
+  function post(fn, args, tries) {
+    return fetch(API, {
+      method: 'POST', credentials: 'omit', redirect: 'follow', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('NET_' + r.status);
+      return r.json();
+    })['catch'](function (e) {
+      if (tries > 0) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return post(fn, args, tries - 1); });
+      throw e;
+    });
+  }
+  function call(fn, args, ok, bad, uo) {
+    var safe = [];
+    try { safe = JSON.parse(JSON.stringify(args)); } catch (e) { safe = args; }
+    post(fn, safe, 1).then(function (d) {
+      if (d && d.ok) { if (ok) ok(d.r, uo); }
+      else { var er = new Error(String(d && d.e || 'ERROR')); if (bad) bad(er, uo); else if (window.console) console.error(er); }
+    }, function (e) {
+      var er = new Error('NET: ' + String(e && e.message || e));
+      if (bad) bad(er, uo); else if (window.console) console.error(er);
+    });
+  }
+  var KNOWN = ['annReply','getInit','login','getHome','getStart','pinState','pinOwn','pinAsk','parentAsk','parentReply','logWork','ask','askAudio','askFile','getAudio','getFile','uploadFile','tBell','tBellRead','tSendFile','markSeen','tSeen','tSeenItem','tActivity','tDelGrades','tGetFile','tData','tThank','tAddNote','tDelNote','tClearNotes','tSetPin','tAddKnights','tDelKnight','tReply','tReplyFile','tGetQFile','tMsgFile','tMsg','tDelQuestion','tClearQuestions','tPReply','tPDel','tPClear','tAddAnn','tAnnReply','tAnnReplyAll','tDelAnn','tSaveTable','botInfo','botRaise','botAsk'];
+  function mk(ok, bad, uo) {
+    var base = {
+      withSuccessHandler: function (f) { return mk(f, bad, uo); },
+      withFailureHandler: function (f) { return mk(ok, f, uo); },
+      withUserObject: function (o) { return mk(ok, bad, o); }
+    };
+    if (typeof Proxy === 'function') {
+      return new Proxy(base, { get: function (t, p) {
+        if (p in t) return t[p];
+        if (typeof p !== 'string') return undefined;
+        return function () { call(p, Array.prototype.slice.call(arguments), ok, bad, uo); };
+      } });
+    }
+    KNOWN.forEach(function (n) { base[n] = function () { call(n, Array.prototype.slice.call(arguments), ok, bad, uo); }; });
+    return base;
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: mk(null, null, undefined),
+    host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: { focus: function () {} } },
+    url: { getLocation: function (cb) { if (cb) cb({ hash: location.hash.replace(/^#/, ''), parameter: {}, parameters: {} }); } },
+    history: { push: function () {}, replace: function () {}, setChangeHandler: function () {} }
+  };
+  window.GW_POST = post;
+}
+
+GW_SHIM(API);
+
+function show(t, err) {
+  document.getElementById('msg').textContent = t;
+  document.getElementById('sp').style.display = err ? 'none' : 'block';
+  document.getElementById('again').style.display = err ? 'block' : 'none';
+}
+function open_() {
+  show('جارٍ فتح البرنامج…');
+  window.GW_POST('gwPage', [], 2).then(function (d) {
+    if (!d || !d.ok || !d.r || !d.r.html) throw new Error(d && d.e || 'EMPTY');
+    var html = String(d.r.html);
+    var head = '<script>(' + GW_SHIM.toString() + ')(' + JSON.stringify(API) + ');<\/script>';
+    var top = html.slice(0, 3000);
+    if (!/name=["']?viewport/i.test(top)) head = '<meta name="viewport" content="width=device-width, initial-scale=1">' + head;
+    if (!/<title>/i.test(top)) head = '<title>' + String(d.r.title || 'برنامج اسأل أستاذك').replace(/[<>&]/g, '') + '</title>' + head;
+    var at = html.indexOf('<script>');
+    html = at >= 0 ? html.slice(0, at) + head + html.slice(at) : head + html;
+    document.open();
+    document.write(html);
+    document.close();
+  })['catch'](function () {
+    show('تعذّر فتح البرنامج الآن. تأكّد من الإنترنت، ثم اضغط الزر.', true);
+  });
+}
+document.getElementById('again').onclick = open_;
+open_();
+</script>
+</body>
+</html>

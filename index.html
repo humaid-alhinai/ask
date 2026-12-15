@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f5132">
-<title>المساعد الآلي – الصف الخامس</title>
+<title>المساعد الآلي في شرح الدروس المقررة في الاختبار النهائي في مادة اللغة العربية</title>
+<meta name="description" content="للصف الخامس – إعداد الأستاذ حميد الهنائي">
+<meta property="og:title" content="المساعد الآلي في شرح الدروس المقررة في الاختبار النهائي في مادة اللغة العربية">
+<meta property="og:description" content="للصف الخامس – إعداد الأستاذ حميد الهنائي">
+<meta property="og:type" content="website">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Tajawal,Tahoma,sans-serif;background:linear-gradient(160deg,#0f5132,#14653f 45%,#0b3d26);color:#fffdf6;text-align:center}
-.box{padding:24px;max-width:420px}
-h1{font-size:28px;margin:0 0 6px;color:#f5d76e}
+.box{padding:24px;max-width:560px}
+h1{font-size:26px;line-height:1.55;margin:0 0 6px;color:#f5d76e}
 p{font-size:19px;line-height:1.7;margin:8px 0}
 .sp{width:56px;height:56px;margin:22px auto;border:6px solid rgba(245,215,110,.25);border-top-color:#f5d76e;border-radius:50%;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
@@ -18,8 +22,8 @@ p{font-size:19px;line-height:1.7;margin:8px 0}
 </head>
 <body>
 <div class="box">
-  <h1>🤖 المساعد الآلي</h1>
-  <p>اللغة العربية – الصف الخامس</p>
+  <h1>🤖 المساعد الآلي في شرح الدروس المقررة في الاختبار النهائي</h1>
+  <p>في مادة اللغة العربية – الصف الخامس</p>
   <p id="tst" style="display:none;background:#c62828;color:#fff;border-radius:12px;padding:6px 10px;font-weight:900">🧪 رابط التجربة – ما تفعله هنا لا يؤثر على الطلاب</p>
   <div class="sp" id="sp"></div>
   <p id="msg">جارٍ فتح البرنامج…</p>
@@ -121,7 +125,7 @@ function open_() {
     }
     var top = html.slice(0, 3000);
     if (!/name=["']?viewport/i.test(top)) head = '<meta name="viewport" content="width=device-width, initial-scale=1">' + head;
-    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + 'المساعد الآلي – الصف الخامس</title>' + head;
+    if (!/<title>/i.test(top)) head = '<title>' + (TEST ? '🧪 تجربة – ' : '') + 'المساعد الآلي في شرح الدروس المقررة في الاختبار النهائي في مادة اللغة العربية</title>' + head;
     var at = html.indexOf('<script>');
     html = at >= 0 ? html.slice(0, at) + head + html.slice(at) : head + html;
     document.open();

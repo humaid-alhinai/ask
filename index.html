@@ -116,6 +116,9 @@ function open_() {
   window.GW_POST('gwPage', [], 2).then(function (d) {
     if (!d || !d.ok || !d.r || !d.r.html) throw new Error(d && d.e || 'EMPTY');
     var html = String(d.r.html);
+    /* عنوان نافذة فيديو الواجهة: يُغيَّر من هنا */
+    html = html.split('🌍 اليوم العالمي للغة العربية').join('🌹 شكر وتقدير')
+      .split('شاهد هذا الفيديو احتفاءً بلغتنا الجميلة').join('إلى كل من اجتهد وثابر');
     var head = '<script>(' + GW_SHIM.toString() + ')(' + JSON.stringify(API) + ',' + (TEST ? 'true' : 'false') + ');<\/script>';
     if (TEST) {
       html = html.replace(/\blocalStorage\b/g, 'GW_LS').replace(/\bsessionStorage\b/g, 'GW_SS')
